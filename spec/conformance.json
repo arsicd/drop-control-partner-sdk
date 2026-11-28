@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "contractDate": "2026-11-23",
+  "note": "Cross-language conformance suite for Drop Control Partner Contract v1. Every SDK or partner implementation must pass every case in base64url, credentials, and admission. Field values inside signed tokens are fixed test data; only the wire formats and verdicts carry over.",
+  "base64url": {
+    "valid": [
+      { "name": "empty bytes", "hex": "", "encoded": "" },
+      { "name": "1 byte (mod 4 == 2, canonical trailing 0 bits)", "hex": "ff", "encoded": "_w" },
+      { "name": "2 bytes (mod 4 == 3, canonical trailing 0 bits)", "hex": "fbef", "encoded": "--8" },
+      { "name": "3 bytes (exact multiple)", "hex": "001083", "encoded": "ABCD" },
+      { "name": "url-safe alphabet chars - and _", "hex": "fbfefeff", "encoded": "-_7-_w" }
+    ],
+    "invalid": [
+      { "name": "standard base64 + char", "encoded": "ab+c" },
+      { "name": "standard base64 / char", "encoded": "ab/c" },
+      { "name": "padded with =", "encoded": "_w==" },
+      { "name": "invalid length mod 4 == 1", "encoded": "A" },
+      { "name": "non-canonical trailing bits for mod 4 == 2", "encoded": "_x" },
+      { "name": "non-canonical trailing bits for mod 4 == 3", "encoded": "--9" },
+      { "name": "whitespace inside value", "encoded": "AB CD" }
+    ]
+  },
+  "credentials": {
+    "valid": [
+      {
+        "name": "admin purpose credential matches contract HMAC-SHA256 derivation",
+        "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn0",
+        "tenantId": "partner:acme-subs",
+        "purpose": "admin",
+        "expected": "dck1_f0BnRCa9KFifsQxkdz4mlHzhx1lgeYMsnHrmYdz8skI"
+      },
+      {
+        "name": "settlement purpose credential is distinct from admin",
+        "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn0",
+        "tenantId": "partner:acme-subs",
+        "purpose": "settlement",
+        "expected": "dck1_Kvi1ajgdBBeXPObtZ5fijM43_1DPMJ8_ripA0AMr6XY"
+      },
+      {
+        "name": "same root and purpose with a different tenant produces a different credential",
+        "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn0",
+        "tenantId": "partner:other-shop",
+        "purpose": "settlement",
+        "expected": "dck1_zG31LX5_aAvJslmOS6PEpbH0G97UaEyogNKXNCQBozs"
+      }
+    ],
+    "invalidRootSecrets": [
+      { "name": "empty string", "rootSecret": "" },
+      { "name": "fewer than 32 decoded bytes", "rootSecret": "dG9vLXNob3J0" },
+      { "name": "more than 32 decoded bytes", "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn0A" },
+      { "name": "non-base64url characters", "rootSecret": "not!base64!url!secret!value!0123456789abcde" },
+      { "name": "padded base64url", "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn0=" },
+      { "name": "non-canonical trailing bits on 43-char secret", "rootSecret": "Pywanot9bF9OPSwbCp-OfWxbSjkoFwb15NPCsaCfjn1" }
+    ]
+  },
+  "admission": {
+    "defaultPublicKey": "MCowBQYDK2VwAyEARiSkTgSYRze-qNREJNWl8F1k_09DmOJQIMmfR2DzUlA",
+    "verifyCases": [
+      {
+        "name": "genuine admission without buyerId verifies",
+        "token": "dct1.AQECABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.hx1OSh7dAg1bxIxvh9prV4HpNopNciU4JRDZ2I_5pW_XHLkMR6gRIPsK8eStmoCwV07EJ6PlyN6G1bgykhwrCg",
+        "expect": {
+          "ok": true,
+          "fields": {
+            "tenant": "partner:demo-shop",
+            "drop": "dr_demo_01",
+            "itemRef": "item:limited-01",
+            "quantity": 1,
+            "tokenId": "tok_demo_00000001",
+            "issuedAt": 1764326400,
+            "buyerId": null
+          }
+        }
+      },
+      {
+        "name": "genuine admission with buyerId present verifies",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.fUed3uOPovd8aSaOCk3POKzbusCcVh5sFCx4_5Rv-_KZ728IxFBAAHTWMtwCqvIOyQoZIVhXopVseY_BX4t_Cg",
+        "expect": {
+          "ok": true,
+          "fields": {
+            "tenant": "partner:acme-subs",
+            "drop": "dr_test_01",
+            "itemRef": "plan:silver",
+            "quantity": 2,
+            "tokenId": "tok_0123456789abcdef",
+            "issuedAt": 1764326400,
+            "buyerId": "buyer:42"
+          }
+        }
+      },
+      {
+        "name": "genuine token under a different public key is refused",
+        "token": "dct1.AQECABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.hx1OSh7dAg1bxIxvh9prV4HpNopNciU4JRDZ2I_5pW_XHLkMR6gRIPsK8eStmoCwV07EJ6PlyN6G1bgykhwrCg",
+        "publicKey": "MCowBQYDK2VwAyEAdBXqGczibM_2l_7J9tmT9lnkVX6X5GD_pCdr7xiQGk4",
+        "expect": {
+          "ok": false,
+          "reason": "signature_invalid"
+        }
+      },
+      {
+        "name": "invalid SPKI public key is refused as signature_invalid",
+        "token": "dct1.AQECABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.hx1OSh7dAg1bxIxvh9prV4HpNopNciU4JRDZ2I_5pW_XHLkMR6gRIPsK8eStmoCwV07EJ6PlyN6G1bgykhwrCg",
+        "publicKey": "not-a-valid-spki-key",
+        "expect": {
+          "ok": false,
+          "reason": "signature_invalid"
+        }
+      },
+      {
+        "name": "signed payload altered after signing is refused",
+        "token": "dct1.AQECABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHNfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.hx1OSh7dAg1bxIxvh9prV4HpNopNciU4JRDZ2I_5pW_XHLkMR6gRIPsK8eStmoCwV07EJ6PlyN6G1bgykhwrCg",
+        "expect": {
+          "ok": false,
+          "reason": "signature_invalid"
+        }
+      },
+      {
+        "name": "unsupported algorithm (alg=1) is refused as alg_mismatch",
+        "token": "dct1.AQEBABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo",
+        "expect": {
+          "ok": false,
+          "reason": "alg_mismatch"
+        }
+      },
+      {
+        "name": "unsupported algorithm (alg=99) is refused as alg_mismatch",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQFjABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.Yjs3SS5X1rXJlpJSamDq9EIEyZZWaTLRa3f4ZcCUfmp8EZjzjjj_CFLz7MnDf1bgHvCbFD4GXpP6UMKrM6VNCw",
+        "expect": {
+          "ok": false,
+          "reason": "alg_mismatch"
+        }
+      },
+      {
+        "name": "non-admission purpose (purpose=2) is refused as purpose_mismatch",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQICABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.izdJSjtXJiMuoZGZGLccH7j8mucVmriEeGuH4IQ8_Ix1uE9Po2kmFaLbhWY-16JOBARO7iYHqG5WZjXMkEAlAg",
+        "expect": {
+          "ok": false,
+          "reason": "purpose_mismatch"
+        }
+      },
+      {
+        "name": "non-admission purpose (purpose=9) is refused as purpose_mismatch",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQkCABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.tRWDfyHp-OfLKZO9iGspQCmcWKToc__86yPyaoDrBEyKoJpX6jpRgFE9mo8vAYDp-338SEeOPdL70BEKoNxPAw",
+        "expect": {
+          "ok": false,
+          "reason": "purpose_mismatch"
+        }
+      },
+      {
+        "name": "unsupported version (version=2) is refused as unsupported_version",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AgECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.9f6BvlcS0nUdMBm4udRNcP-oB0wkrbAwaHYK60yqRJ-UEmN1VhEbuOWboCwZwVNZz1feU49L0n7oFb75SoCFDA",
+        "expect": {
+          "ok": false,
+          "reason": "unsupported_version"
+        }
+      },
+      {
+        "name": "unknown format tag is refused as unsupported_format",
+        "token": "dct2.AA.AA",
+        "expect": {
+          "ok": false,
+          "reason": "unsupported_format"
+        }
+      },
+      {
+        "name": "zero quantity is refused as field_out_of_range",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAAAAAh0b2tfemVyb2kpfAAA.tkt4Djsnuuwa3KEz_7g7VtAun8Ycg4irGadc47FnKNg_EsardyPVIik_Y3i-G4BVZmBhhJ8uh8VPgeOsSapoDg",
+        "expect": {
+          "ok": false,
+          "reason": "field_out_of_range"
+        }
+      },
+      {
+        "name": "quantity above 1,000,000 is refused as field_out_of_range",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAD0JBAAh0b2tfaHVnZWkpfAAA.y8BJWYd7UB-cS_QXM0eHpKzfbLVC73qQqiTUDEYFGTLUnvY3VPPYWnEQVVkE6y48mLCPByOHJi_zNowXgy7fAg",
+        "expect": {
+          "ok": false,
+          "reason": "field_out_of_range"
+        }
+      },
+      {
+        "name": "empty string field is refused as field_out_of_range",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECAAAACmRyX3Rlc3RfMDEAC3BsYW46c2lsdmVyAAAAAQAJdG9rX2VtcHR5aSl8AAA.ScGdSN8mSuAa4eDve2MFkArzUBgb2NBcxh5y4E2agnHHpbElNJd-HId0DXkjtovCUfa4CdO09KvMd1ExxaGhBw",
+        "expect": {
+          "ok": false,
+          "reason": "field_out_of_range"
+        }
+      },
+      {
+        "name": "trailing payload byte is refused as malformed",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0MgA._07fHVIn-HQgpVizaN5tmIkfktQbj0P2xilz--IJhvq0kWeV_85C4IjWr5z-FhZFWmtRssotolTEYpT-f6G0Aw",
+        "expect": {
+          "ok": false,
+          "reason": "malformed"
+        }
+      },
+      {
+        "name": "invalid buyerPresent byte (2) is refused as malformed",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAABAAt0b2tfcHJlc2VudGkpfAAC.fWVcYZu8M1DOA0Iy8wX060Uw-lhDLiEwENnXgN0Uwje0t1kprefTRonxmMLziLEgrT5HkWOqQwqdXAwVyIYsDQ",
+        "expect": {
+          "ok": false,
+          "reason": "malformed"
+        }
+      },
+      {
+        "name": "signature shorter than 64 bytes is refused as malformed",
+        "publicKey": "MCowBQYDK2VwAyEAebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "expect": {
+          "ok": false,
+          "reason": "malformed"
+        }
+      },
+      {
+        "name": "non-token string is refused as malformed",
+        "token": "not-a-token",
+        "expect": {
+          "ok": false,
+          "reason": "malformed"
+        }
+      }
+    ],
+    "decodeUnverifiedCases": [
+      {
+        "name": "decodes fields of genuine Ed25519 token without verifying signature",
+        "token": "dct1.AQECABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.hx1OSh7dAg1bxIxvh9prV4HpNopNciU4JRDZ2I_5pW_XHLkMR6gRIPsK8eStmoCwV07EJ6PlyN6G1bgykhwrCg",
+        "expect": {
+          "tenant": "partner:demo-shop",
+          "drop": "dr_demo_01",
+          "itemRef": "item:limited-01",
+          "quantity": 1,
+          "tokenId": "tok_demo_00000001",
+          "issuedAt": 1764326400,
+          "buyerId": null
+        }
+      },
+      {
+        "name": "decodes fields including buyerId when present",
+        "token": "dct1.AQECABFwYXJ0bmVyOmFjbWUtc3VicwAKZHJfdGVzdF8wMQALcGxhbjpzaWx2ZXIAAAACABR0b2tfMDEyMzQ1Njc4OWFiY2RlZmkpfAABAAhidXllcjo0Mg.fUed3uOPovd8aSaOCk3POKzbusCcVh5sFCx4_5Rv-_KZ728IxFBAAHTWMtwCqvIOyQoZIVhXopVseY_BX4t_Cg",
+        "expect": {
+          "tenant": "partner:acme-subs",
+          "drop": "dr_test_01",
+          "itemRef": "plan:silver",
+          "quantity": 2,
+          "tokenId": "tok_0123456789abcdef",
+          "issuedAt": 1764326400,
+          "buyerId": "buyer:42"
+        }
+      },
+      {
+        "name": "returns null for non-Ed25519 algorithm",
+        "token": "dct1.AQEBABFwYXJ0bmVyOmRlbW8tc2hvcAAKZHJfZGVtb18wMQAPaXRlbTpsaW1pdGVkLTAxAAAAAQARdG9rX2RlbW9fMDAwMDAwMDFpKXwAAA.WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo",
+        "expect": null
+      },
+      {
+        "name": "returns null for unknown format tag",
+        "token": "dct2.AA.AA",
+        "expect": null
+      },
+      {
+        "name": "returns null for malformed string",
+        "token": "not-a-token",
+        "expect": null
+      }
+    ]
+  }
+}

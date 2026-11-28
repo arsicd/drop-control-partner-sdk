@@ -1,0 +1,67 @@
+{
+  "name": "@drop-control/partner",
+  "version": "0.1.0",
+  "description": "Zero-dependency Drop Control partner SDK: storefront protection, offline Ed25519 dct1 admission verification, idempotent settlement, and local dev simulator CLI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arsicd/drop-control-partner-sdk.git"
+  },
+  "homepage": "https://github.com/arsicd/drop-control-partner-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/arsicd/drop-control-partner-sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "drop-control": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./spec/openapi.yaml": "./spec/openapi.yaml",
+    "./spec/conformance.json": "./spec/conformance.json",
+    "./spec/PROTOCOL.md": "./spec/PROTOCOL.md"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "drop-control",
+    "drops",
+    "queue",
+    "ed25519",
+    "ecommerce",
+    "sdk"
+  ],
+  "scripts": {
+    "build": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\" && tsc -p tsconfig.build.json && node -e \"import('node:fs').then(fs=>fs.chmodSync('dist/cli.js',0o755))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build",
+    "test": "node --test 'test/**/*.test.ts'",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": ">=5.7.0"
+  }
+}
