@@ -12,6 +12,6 @@
     "drop-control": "drop-control"
   },
   "dependencies": {
-    "@drop-control/partner": "^0.2.0"
+    "@drop-control/partner": "^0.3.0"
   }
 }
