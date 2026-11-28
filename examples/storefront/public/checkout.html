@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout — Dropworks</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/">Dropworks</a></h1>
+    <nav><a href="/">Plans</a><a href="/subscriptions.html">Subscriptions</a></nav>
+  </header>
+  <main>
+    <h2>Checkout</h2>
+    <section class="card">
+      <p id="checkout-state">Loading…</p>
+      <form id="checkout-form" hidden>
+        <label for="email">Your email</label>
+        <input id="email" type="email" required placeholder="you@example.com">
+        <p><button class="button" type="submit">Pay and subscribe</button></p>
+      </form>
+      <p class="muted"><a href="/">Back to plans</a></p>
+    </section>
+  </main>
+  <script src="/checkout.js" type="module"></script>
+</body>
+</html>

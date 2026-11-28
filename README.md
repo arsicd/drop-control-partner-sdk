@@ -86,7 +86,7 @@ const settlement = await dc.settle({
 });
 ```
 
-See [`examples/minimal-storefront/`](./examples/minimal-storefront/) for a complete, zero-dependency runnable storefront wiring all five steps (including a `/api/checkout/preview` endpoint for resolving items when `returnUrl` has no `?item=` query parameter).
+See [`examples/storefront/`](./examples/storefront/) for a complete, runnable storefront wiring all five steps (including a `/api/checkout/preview` endpoint for resolving items when `returnUrl` has no `?plan=` query parameter, a retrying settlement outbox, and a 14-test simulator suite).
 
 ## Production Notes
 

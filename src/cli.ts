@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { formatDoctorReport, parseEnvText, runDoctor } from "./doctor.js";
 import type { SimulatorPhase } from "./simulator.js";
 import { startSimulator } from "./testing.js";
 
-const VERSION = "0.1.0";
+const VERSION = (
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"),
+  ) as { version: string }
+).version;
 const VALID_PHASES: ReadonlySet<string> = new Set([
   "scheduled",
   "lobby",

@@ -1,6 +1,6 @@
 {
   "name": "@drop-control/partner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency Drop Control partner SDK: storefront protection, offline Ed25519 dct1 admission verification, idempotent settlement, and local dev simulator CLI.",
   "license": "MIT",
   "repository": {
