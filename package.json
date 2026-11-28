@@ -58,10 +58,11 @@
     "build": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\" && tsc -p tsconfig.build.json && node -e \"import('node:fs').then(fs=>fs.chmodSync('dist/cli.js',0o755))\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "pretest": "npm run build",
-    "test": "node --test 'test/**/*.test.ts'",
+    "test": "vitest run",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "typescript": ">=5.7.0"
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
   }
 }

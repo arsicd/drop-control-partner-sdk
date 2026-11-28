@@ -9,14 +9,22 @@ browser**. Curl alone will not catch URL fragment handling, redirects, or storef
 
 - Your storefront running with at least two sellable items (one to protect, one left unprotected).
 - Either:
-  - **Fast local loop (recommended during development):** run
-    `npx drop-control dev --item <protectedItemRef> --return-url <yourCheckoutUrl>` and export
-    the printed `DC_*` environment variables (or run `startSimulator()` from
-    `@drop-control/partner/testing` in automated tests), **or**
   - **Live Drop Control instance:** a paired Drop Control tenant (`DC_TENANT_ID=partner:<slug>`,
-    `DC_ROOT_SECRET`, origins) with a drop authored for your protected item ref and its lobby
-    return URL pointing at your checkout page.
-- `npx drop-control doctor` (or `dc.healthCheck()`) passing with `Result: READY`.
+    `DC_ROOT_SECRET`, origins) with a drop authored for your protected item ref and its
+    checkout destination pointing at your checkout page. **Use this for sections 1–7:** the
+    simulator does not serve `/admin/account`, so `doctor` reports FAILED and the
+    unpaired/misconfigured gating in your app behaves differently there, **or**
+  - **Fast local loop for the claim/checkout hand-off only:** run
+    `npx drop-control dev --item <protectedItemRef> --return-url <yourCheckoutUrl>`, export the
+    printed `DC_*` variables, and use the panel at `/` to drive phases and outages (or run
+    `startSimulator()` from `@drop-control/partner/testing` in automated tests). It signs real
+    `dct1` tokens and serves a one-click mock lobby, but it is not a full admin surface.
+- `npx drop-control doctor` (or `dc.healthCheck()`) passing with `Result: READY` **against the
+  live instance**. The simulator is expected to fail this check.
+
+A pairing secret is bound to one deployment (staging vs production). If `doctor` answers
+`unauthenticated` while the pull answers `unknown_tenant`, you are most likely pointing a staging
+secret at the production origins — copy the credentials from the same shell you signed in to.
 
 ---
 
@@ -31,10 +39,12 @@ browser**. Curl alone will not catch URL fragment handling, redirects, or storef
 
 ## 2. Protect one item with a live drop
 
-Author a drop protecting one item (leave a second item unprotected) and take it live:
+Author a drop protecting one item (leave a second item unprotected) and take it live. Your
+merchant does this in Drop Control's shell — your app builds no drop authoring:
 - small participant limit and allocation of a few units
 - generous claim window
-- lobby return URL set to your checkout page (e.g. `http://127.0.0.1:8790/checkout.html`)
+- **checkout destination** set to your checkout page (e.g. `http://127.0.0.1:8790/checkout.html`).
+  A partner drop refuses to start without it: a claimed shopper must never be stranded.
 - publish the drop's verification material so the storefront can verify admissions offline
 
 Open the lobby, publish verification material, and start the drop.

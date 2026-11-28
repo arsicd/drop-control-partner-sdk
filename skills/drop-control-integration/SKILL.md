@@ -85,8 +85,13 @@ Configuration is four server-side environment variables:
 - **Misconfigured** (only one set, or invalid slug/secret): **fail closed** — do not silently
   fall back to unprotected direct purchasing.
 - **Pairing check:** Verify pairing via `GET /admin/account` with the derived `admin` key
-  (`dc.healthCheck()`). Do not try to provision a pairing from code — if credentials are
-  missing, ask the merchant to copy them from their Drop Control pairing credentials.
+  (`dc.healthCheck()`). Do not try to provision a pairing from code.
+- **Where the two values come from:** the merchant copies them from Drop Control's pairing
+  credentials and sets them in the deployment's server-side secret store (or `.env` on a
+  developer machine). When credentials are missing, tell the merchant the two variable names
+  and where to find them — never ask them to paste the secret into this conversation, a chat
+  log, a commit, or any file that is not gitignored. Read the secret only from the
+  environment, treat it as write-only, and do not echo it in output.
 
 ---
 

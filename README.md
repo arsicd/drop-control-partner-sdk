@@ -98,6 +98,8 @@ npx drop-control dev \
 
 Open `http://127.0.0.1:8787/` for the simulator control panel (switch phases `scheduled`/`lobby`/`live`/`paused`/`ended`, toggle simulated `503` outages, and inspect received settlements) and click the storefront's `entryUrl` to claim through the mock lobby.
 
+The simulator signs real admissions for the claim and checkout hand-off, but it is not a full admin surface: it does not serve `/admin/account`, so `drop-control doctor` is expected to report FAILED against it. Run `doctor` against the live instance to verify a real pairing; the unpaired/misconfigured and outage paths in your app need live endpoints too.
+
 For automated integration tests, import the programmatic simulator directly:
 
 ```ts

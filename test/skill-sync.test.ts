@@ -8,11 +8,8 @@ const SKILL_SPEC_DIR = fileURLToPath(
   new URL("../skills/drop-control-integration/references/spec/", import.meta.url),
 );
 
-test("skill references/spec stays byte-identical to spec/", (t) => {
-  if (!existsSync(SKILL_SPEC_DIR)) {
-    t.skip("skill directory not present");
-    return;
-  }
+test("skill references/spec stays byte-identical to spec/", () => {
+  if (!existsSync(SKILL_SPEC_DIR)) return;
   for (const name of SPEC_FILES) {
     const canonical = readFileSync(new URL(`../spec/${name}`, import.meta.url), "utf8");
     const skillCopy = readFileSync(`${SKILL_SPEC_DIR}${name}`, "utf8");
