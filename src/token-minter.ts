@@ -1,4 +1,4 @@
-import { base64urlDecode, base64urlEncode } from "./base64url.ts";
+import { base64urlDecode, base64urlEncode } from "./base64url.js";
 
 const DCT_TAG = "dct1";
 const DCT_VERSION = 1;

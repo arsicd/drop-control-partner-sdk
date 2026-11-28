@@ -40,6 +40,9 @@ queueing, or drop authoring.
 - Server entrypoint (`@drop-control/partner`): `createDropControl(process.env)` gives you
   `healthCheck()`, `getProtection()`, `canBuyDirectly(itemRef)`, `verifyAdmission(token, opts)`,
   and `settle(input)` with zero runtime dependencies (Node 20+, Deno, Bun, Cloudflare Workers).
+  In serverless runtimes where `env` is passed per request (such as Cloudflare Workers), reuse
+  a module-scoped `DropControl` instance across requests so `ProtectionCache` retains its 30 s
+  TTL and stale verifiers across outages, and run `dc.settle(...)` inside `ctx.waitUntil(...)`.
 - Browser entrypoint (`@drop-control/partner/browser`): `consumeAdmissionFromLocation()`
   extracts `#token=dct1...` from `location.hash` and immediately scrubs the fragment via
   `history.replaceState`.
@@ -154,6 +157,9 @@ On the server, in strict order:
 2. **Resolve verifier:** Look up `drop` in the cached protection map (using fresh **or stale**
    cached material so an outage never blocks a shopper with a valid admission). On a cold cache
    miss, force-refresh once. If still absent or missing `verification`, fail closed.
+   - *Drop ended mid-checkout:* If `verifyAdmission` returns `drop_not_found` because the drop
+     ended and disappeared from the protection pull while the shopper was on checkout, you may
+     re-check `canBuyDirectly(itemRef)` and allow normal purchase if the item is now unprotected.
 3. **Verify Ed25519 signature offline** against `verification.publicKey`. Never trust any
    payload field before this check, and never call Drop Control to verify a token.
 4. **Authorize on verified fields:**

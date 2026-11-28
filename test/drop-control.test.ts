@@ -110,6 +110,34 @@ test("partial or malformed config fails closed rather than silently unpairing", 
   assert.equal(badSlug.status, "misconfigured");
 });
 
+test("blank or whitespace DC_ADMIN_ORIGIN / DC_SHOPPER_ORIGIN fall back to defaults", () => {
+  const blankOrigins = createDropControl({
+    DC_TENANT_ID: "partner:acme-subs",
+    DC_ROOT_SECRET: ROOT_SECRET,
+    DC_ADMIN_ORIGIN: "",
+    DC_SHOPPER_ORIGIN: "   ",
+  });
+  assert.equal(blankOrigins.status, "paired");
+  assert.equal(
+    blankOrigins.config?.adminOrigin,
+    "https://dropmvp-admin-production.workflows.win",
+  );
+  assert.equal(
+    blankOrigins.config?.shopperOrigin,
+    "https://dropmvp-shop-production.workflows.win",
+  );
+
+  const trimmedOrigins = createDropControl({
+    DC_TENANT_ID: "partner:acme-subs",
+    DC_ROOT_SECRET: ROOT_SECRET,
+    DC_ADMIN_ORIGIN: "  http://127.0.0.1:8787///  ",
+    DC_SHOPPER_ORIGIN: "  http://127.0.0.1:8788/ ",
+  });
+  assert.equal(trimmedOrigins.status, "paired");
+  assert.equal(trimmedOrigins.config?.adminOrigin, "http://127.0.0.1:8787");
+  assert.equal(trimmedOrigins.config?.shopperOrigin, "http://127.0.0.1:8788");
+});
+
 test("healthCheck calls GET /admin/account with the derived admin credential", async () => {
   const seenAuth: string[] = [];
   const dc = createDropControl(PAIRED_ENV, {

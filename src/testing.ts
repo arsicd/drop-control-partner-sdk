@@ -3,7 +3,7 @@ import {
   createSimulator,
   type SimulatorController,
   type SimulatorOptions,
-} from "./simulator.ts";
+} from "./simulator.js";
 
 export {
   encodeAdmissionPayload,
@@ -12,7 +12,7 @@ export {
   randomRootSecret,
   type MintAdmissionFields,
   type SigningKeyPair,
-} from "./token-minter.ts";
+} from "./token-minter.js";
 export {
   formatDoctorReport,
   parseEnvText,
@@ -21,7 +21,7 @@ export {
   type DoctorCheckStatus,
   type DoctorOptions,
   type DoctorReport,
-} from "./doctor.ts";
+} from "./doctor.js";
 export {
   createSimulator,
   type MintedTokenRecord,
@@ -31,7 +31,7 @@ export {
   type SimulatorOptions,
   type SimulatorPhase,
   type SimulatorStateSnapshot,
-} from "./simulator.ts";
+} from "./simulator.js";
 
 export type StartSimulatorOptions = SimulatorOptions & {
   port?: number;

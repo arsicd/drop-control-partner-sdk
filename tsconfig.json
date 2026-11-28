@@ -10,7 +10,6 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "rewriteRelativeImportExtensions": true,
     "noEmit": true
   },
   "include": ["src/**/*.ts"]

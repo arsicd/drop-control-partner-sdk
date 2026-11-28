@@ -1,4 +1,4 @@
-import { base64urlDecode, base64urlEncode } from "./base64url.ts";
+import { base64urlDecode, base64urlEncode } from "./base64url.js";
 
 const PURPOSE_LABEL = "drop-control/purpose-key/v1";
 const CREDENTIAL_PREFIX = "dck1_";

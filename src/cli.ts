@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
-import { formatDoctorReport, parseEnvText, runDoctor } from "./doctor.ts";
-import type { SimulatorPhase } from "./simulator.ts";
-import { startSimulator } from "./testing.ts";
+import { formatDoctorReport, parseEnvText, runDoctor } from "./doctor.js";
+import type { SimulatorPhase } from "./simulator.js";
+import { startSimulator } from "./testing.js";
 
 const VERSION = "0.1.0";
 const VALID_PHASES: ReadonlySet<string> = new Set([

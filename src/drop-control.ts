@@ -1,18 +1,18 @@
-import { AccountClient, type HealthCheckResult } from "./account.ts";
+import { AccountClient, type HealthCheckResult } from "./account.js";
 import {
   decodeUnverified,
   verifyAdmission as verifyAdmissionRaw,
   type AdmissionFields,
   type AdmissionRejection,
-} from "./admission.ts";
+} from "./admission.js";
 import {
   configFromEnv,
   isUnpairedEnv,
   type ConfigProblem,
   type EnvLike,
   type PartnerConfig,
-} from "./config.ts";
-import { purposeCredential, rootSecretFromWire } from "./credentials.ts";
+} from "./config.js";
+import { purposeCredential, rootSecretFromWire } from "./credentials.js";
 import {
   itemForDrop,
   ProtectionCache,
@@ -20,12 +20,12 @@ import {
   type CachedProtection,
   type ProtectionFailureReason,
   type ProtectionItem,
-} from "./protection.ts";
+} from "./protection.js";
 import {
   SettlementClient,
   type SettlementKind,
   type SettlementResult,
-} from "./settlement.ts";
+} from "./settlement.js";
 
 export type DropControlStatus = "unpaired" | "paired" | "misconfigured";
 

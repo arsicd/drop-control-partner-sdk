@@ -86,6 +86,39 @@ const settlement = await dc.settle({
 });
 ```
 
+See [`examples/minimal-storefront/`](./examples/minimal-storefront/) for a complete, zero-dependency runnable storefront wiring all five steps (including a `/api/checkout/preview` endpoint for resolving items when `returnUrl` has no `?item=` query parameter).
+
+## Production Notes
+
+### Cloudflare Workers & serverless runtimes
+
+`createDropControl()` holds an in-memory `ProtectionCache` (30 s TTL plus retained stale verifiers across outages). On Cloudflare Workers — where `env` is passed per request to `fetch(request, env, ctx)` — avoid calling `createDropControl(env)` fresh on every request or you lose caching and stale-cache outage resilience. Reuse a module-scoped instance keyed by tenant/secret, and run settlement inside `ctx.waitUntil(...)` so reporting never delays the checkout response:
+
+```ts
+let cached: { key: string; dc: DropControl } | null = null;
+
+function getDropControl(env: Env) {
+  const key = `${env.DC_TENANT_ID ?? ""}:${env.DC_ADMIN_ORIGIN ?? ""}:${env.DC_SHOPPER_ORIGIN ?? ""}`;
+  if (cached?.key !== key) {
+    cached = { key, dc: createDropControl(env) };
+  }
+  return cached.dc;
+}
+
+// Inside your checkout handler after creating the order:
+ctx.waitUntil(
+  dc.settle({
+    eventId: `converted-${verified.admission.tokenId}`,
+    kind: "converted",
+    tokens: [admissionToken],
+  }),
+);
+```
+
+### Handling drops that end mid-checkout (`drop_not_found`)
+
+Once a drop ends, it disappears from `GET /partner/{slug}/protection` (within the edge + server cache window). If a shopper claimed just before the drop ended and submits checkout after the cache refreshes, `verifyAdmission()` returns `{ ok: false, reason: "drop_not_found" }`. When you know the item they are buying, re-check `dc.canBuyDirectly(itemRef)`: if `allowed` is `true`, the drop has ended and you can either complete the purchase normally or prompt the shopper to buy without a token.
+
 ## Local Dev Simulator & Automated Testing
 
 Develop and test your full storefront + checkout loop locally with real Ed25519-signed `dct1` tokens and zero external accounts:
@@ -98,7 +131,7 @@ npx drop-control dev \
 
 Open `http://127.0.0.1:8787/` for the simulator control panel (switch phases `scheduled`/`lobby`/`live`/`paused`/`ended`, toggle simulated `503` outages, and inspect received settlements) and click the storefront's `entryUrl` to claim through the mock lobby.
 
-The simulator signs real admissions for the claim and checkout hand-off, but it is not a full admin surface: it does not serve `/admin/account`, so `drop-control doctor` is expected to report FAILED against it. Run `doctor` against the live instance to verify a real pairing; the unpaired/misconfigured and outage paths in your app need live endpoints too.
+The simulator implements `/admin/account`, `/partner/{slug}/protection`, `/partner/settlement`, and a one-click mock lobby with real Ed25519 `dct1` signing, so `npx drop-control doctor` reports `Result: READY` against it. Before going live, also run `npx drop-control doctor` against your real Drop Control credentials to verify your live pairing and deployment origins.
 
 For automated integration tests, import the programmatic simulator directly:
 

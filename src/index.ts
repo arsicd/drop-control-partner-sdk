@@ -1,17 +1,17 @@
-import { AccountClient } from "./account.ts";
-import { purposeCredential, rootSecretFromWire } from "./credentials.ts";
+import { AccountClient } from "./account.js";
+import { purposeCredential, rootSecretFromWire } from "./credentials.js";
 import {
   configFromEnv,
   type ConfigProblem,
   type ConfigResult,
   type EnvLike,
   type PartnerConfig,
-} from "./config.ts";
-import { ProtectionClient } from "./protection.ts";
-import { SettlementClient } from "./settlement.ts";
+} from "./config.js";
+import { ProtectionClient } from "./protection.js";
+import { SettlementClient } from "./settlement.js";
 
-export { base64urlDecode, base64urlEncode } from "./base64url.ts";
-export { purposeCredential, rootSecretFromWire, type Purpose } from "./credentials.ts";
+export { base64urlDecode, base64urlEncode } from "./base64url.js";
+export { purposeCredential, rootSecretFromWire, type Purpose } from "./credentials.js";
 export {
   ADMISSION_TOKEN_PREFIX,
   decodeUnverified,
@@ -19,7 +19,7 @@ export {
   type AdmissionFields,
   type AdmissionRejection,
   type AdmissionResult,
-} from "./admission.ts";
+} from "./admission.js";
 export {
   configFromEnv,
   isUnpairedEnv,
@@ -27,7 +27,7 @@ export {
   type ConfigResult,
   type EnvLike,
   type PartnerConfig,
-} from "./config.ts";
+} from "./config.js";
 export {
   AccountClient,
   type AccountInfo,
@@ -36,7 +36,7 @@ export {
   type DropSlots,
   type HealthCheckFailure,
   type HealthCheckResult,
-} from "./account.ts";
+} from "./account.js";
 export {
   itemForDrop,
   ProtectionCache,
@@ -49,7 +49,7 @@ export {
   type ProtectionRead,
   type ProtectionSource,
   type ProtectionVerification,
-} from "./protection.ts";
+} from "./protection.js";
 export {
   SettlementClient,
   type SettlementEventAck,
@@ -59,7 +59,7 @@ export {
   type SettlementSource,
   type TokenOutcome,
   type TokenOutcomeCode,
-} from "./settlement.ts";
+} from "./settlement.js";
 export {
   createDropControl,
   DropControl,
@@ -70,7 +70,7 @@ export {
   type VerifiedAdmissionRejection,
   type VerifiedAdmissionResult,
   type VerifyAdmissionOptions,
-} from "./drop-control.ts";
+} from "./drop-control.js";
 
 export type PartnerClients = {
   config: PartnerConfig;

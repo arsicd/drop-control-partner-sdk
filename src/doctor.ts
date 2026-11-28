@@ -1,6 +1,6 @@
-import { configFromEnv, isUnpairedEnv, type EnvLike } from "./config.ts";
-import { purposeCredential, rootSecretFromWire } from "./credentials.ts";
-import { createDropControl } from "./drop-control.ts";
+import { configFromEnv, isUnpairedEnv, type EnvLike } from "./config.js";
+import { purposeCredential, rootSecretFromWire } from "./credentials.js";
+import { createDropControl } from "./drop-control.js";
 
 export type DoctorCheckStatus = "pass" | "fail" | "warn";
 

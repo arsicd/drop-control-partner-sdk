@@ -1,4 +1,4 @@
-import { base64urlDecode } from "./base64url.ts";
+import { base64urlDecode } from "./base64url.js";
 
 export const ADMISSION_TOKEN_PREFIX = "dct1.";
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createDropControl, verifyAdmission } from "../dist/index.js";
 import { extractAdmissionFromHash, stripAdmissionFromHash } from "../dist/browser.js";
 import { createSimulator, runDoctor } from "../dist/testing.js";
@@ -31,4 +31,18 @@ test("compiled dist/ ESM artifacts export working server, browser, and testing e
     fetch: (input, init) => sim.fetch(new Request(input, init)),
   });
   assert.equal(report.ok, true);
+});
+
+test("compiled dist/*.d.ts files never emit .ts relative import specifiers", () => {
+  const distDir = new URL("../dist/", import.meta.url);
+  const dtsFiles = readdirSync(distDir).filter((name) => name.endsWith(".d.ts"));
+  assert.ok(dtsFiles.length > 0, "expected generated .d.ts files in dist/");
+  for (const name of dtsFiles) {
+    const content = readFileSync(new URL(name, distDir), "utf8");
+    assert.doesNotMatch(
+      content,
+      /from\s+["']\.\/[^"']+\.ts["']/,
+      `${name} must use .js relative specifiers for TypeScript 5.x compatibility`,
+    );
+  }
 });

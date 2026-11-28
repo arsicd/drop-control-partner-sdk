@@ -1,13 +1,13 @@
-import { decodeUnverified, type AdmissionFields } from "./admission.ts";
-import { base64urlDecode, base64urlEncode } from "./base64url.ts";
-import { purposeCredential, rootSecretFromWire } from "./credentials.ts";
-import type { DropPhase, ProtectionItem } from "./protection.ts";
-import type { SettlementEventAck, SettlementKind, TokenOutcomeCode } from "./settlement.ts";
+import { decodeUnverified, type AdmissionFields } from "./admission.js";
+import { base64urlDecode, base64urlEncode } from "./base64url.js";
+import { purposeCredential, rootSecretFromWire } from "./credentials.js";
+import type { DropPhase, ProtectionItem } from "./protection.js";
+import type { SettlementEventAck, SettlementKind, TokenOutcomeCode } from "./settlement.js";
 import {
   generateEd25519KeyPair,
   mintAdmissionToken,
   randomRootSecret,
-} from "./token-minter.ts";
+} from "./token-minter.js";
 
 export type SimulatorPhase = DropPhase | "ended";
 
@@ -563,13 +563,64 @@ export async function createSimulator(
       const res = await fetch("/__sim/status");
       const data = await res.json();
       const act = document.getElementById("activity");
-      const rows = data.settlements.map((s) => {
-        const outcomes = s.events.flatMap((e) => e.tokens.map((t) => (t.tokenId || "?") + ":" + t.outcome)).join(", ");
-        return "<tr><td><code>" + s.eventId + "</code></td><td>" + s.kind + "</td><td><code>" + (outcomes || "-") + "</code></td></tr>";
-      }).join("");
-      act.innerHTML =
-        "<p>Minted valid tokens: <strong>" + data.state.mintedCount + "</strong> · Settlements received: <strong>" + data.state.settlementCount + "</strong></p>" +
-        (rows ? "<table><thead><tr><th>Event ID</th><th>Kind</th><th>Outcomes</th></tr></thead><tbody>" + rows + "</tbody></table>" : "<p>No settlements received yet.</p>");
+      act.replaceChildren();
+
+      const summary = document.createElement("p");
+      const mintedStrong = document.createElement("strong");
+      mintedStrong.textContent = String(data.state.mintedCount);
+      const settledStrong = document.createElement("strong");
+      settledStrong.textContent = String(data.state.settlementCount);
+      summary.append(
+        "Minted valid tokens: ",
+        mintedStrong,
+        " · Settlements received: ",
+        settledStrong,
+      );
+      act.appendChild(summary);
+
+      if (data.settlements.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No settlements received yet.";
+        act.appendChild(empty);
+        return;
+      }
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      for (const label of ["Event ID", "Kind", "Outcomes"]) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (const s of data.settlements) {
+        const outcomes = s.events
+          .flatMap((e) => e.tokens.map((t) => (t.tokenId || "?") + ":" + t.outcome))
+          .join(", ");
+        const tr = document.createElement("tr");
+
+        const tdEvent = document.createElement("td");
+        const codeEvent = document.createElement("code");
+        codeEvent.textContent = String(s.eventId);
+        tdEvent.appendChild(codeEvent);
+
+        const tdKind = document.createElement("td");
+        tdKind.textContent = String(s.kind);
+
+        const tdOutcomes = document.createElement("td");
+        const codeOutcomes = document.createElement("code");
+        codeOutcomes.textContent = outcomes || "-";
+        tdOutcomes.appendChild(codeOutcomes);
+
+        tr.append(tdEvent, tdKind, tdOutcomes);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      act.appendChild(table);
     }
     document.querySelectorAll("[data-phase]").forEach((btn) => {
       btn.addEventListener("click", async () => {

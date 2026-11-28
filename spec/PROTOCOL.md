@@ -112,6 +112,7 @@ Never trust decoded fields before verifying the signature:
 
 1. **Locate (unverified):** Decode `tenant` and `drop` unverified solely to look up the drop's `verification` entry. Reject immediately if `tenant !== DC_TENANT_ID`.
 2. **Resolve verifier:** Look up `drop` in your cached protection map (using either fresh or stale cached material). On a cache miss, perform one forced pull of `GET /partner/{slug}/protection`. If still absent or missing `verification`, fail closed.
+   - *Drop ended mid-checkout:* Because ended drops disappear from `GET /partner/{slug}/protection`, a shopper who claimed shortly before a drop ended may arrive at checkout after the drop is no longer listed (`drop_not_found`). If your checkout knows the requested `itemRef`, you may re-check direct-purchase eligibility (`canBuyDirectly`) and proceed as a normal purchase once the item is unprotected.
 3. **Verify signature offline:** Run Ed25519 verification against `verification.publicKey`. No network call to Drop Control is made here.
 4. **Authorize on verified fields:**
    - `verified.tenant === DC_TENANT_ID`
@@ -123,7 +124,7 @@ Never trust decoded fields before verifying the signature:
 
 ## 5. Storefront Protection, Caching & Failure-Mode Truth Table
 
-Pull `GET {DC_SHOPPER_ORIGIN}/partner/{slug}/protection` and cache it server-side (recommended TTL: **30 seconds**; the edge caches it for 60 s).
+Pull `GET {DC_SHOPPER_ORIGIN}/partner/{slug}/protection` and cache it server-side (recommended TTL: **30 seconds**; the edge caches it for 60 s). In serverless runtimes where `env` is passed per request (such as Cloudflare Workers), keep the cache/client instance at module scope across requests on the isolate rather than constructing a fresh empty cache per request.
 
 **Critical caching rule:** When a TTL refresh fails (network error, `503`, or non-`200`), **do not discard previously cached `items` / `verification` keys**. Transition the cache to a `stale` state so that:
 - Direct purchases **fail closed** (you do not know if a new drop started during the outage).

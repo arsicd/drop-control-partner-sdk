@@ -1,4 +1,4 @@
-import { rootSecretFromWire } from "./credentials.ts";
+import { rootSecretFromWire } from "./credentials.js";
 
 export type EnvLike = Record<string, string | undefined>;
 
@@ -62,13 +62,15 @@ export function configFromEnv(
       error: "DC_ROOT_SECRET is not a valid pairing secret",
     };
   }
+  const rawAdminOrigin = env.DC_ADMIN_ORIGIN?.trim() || defaults.adminOrigin?.trim() || PRODUCTION_ADMIN_ORIGIN;
+  const rawShopperOrigin = env.DC_SHOPPER_ORIGIN?.trim() || defaults.shopperOrigin?.trim() || PRODUCTION_SHOPPER_ORIGIN;
   return {
     ok: true,
     config: {
       tenantId,
       slug,
-      adminOrigin: (env.DC_ADMIN_ORIGIN ?? defaults.adminOrigin ?? PRODUCTION_ADMIN_ORIGIN).replace(/\/+$/, ""),
-      shopperOrigin: (env.DC_SHOPPER_ORIGIN ?? defaults.shopperOrigin ?? PRODUCTION_SHOPPER_ORIGIN).replace(/\/+$/, ""),
+      adminOrigin: rawAdminOrigin.replace(/\/+$/, ""),
+      shopperOrigin: rawShopperOrigin.replace(/\/+$/, ""),
       rootSecret,
     },
   };
